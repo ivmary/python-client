@@ -1,6 +1,7 @@
 import socket
 import threading
 import select
+import os
 
 def sender(sock, stop_event):
     try:
@@ -31,8 +32,8 @@ def receiver(sock,stop_event):
     finally:
         stop_event.set()
 
-HOST = "192.168.1.187"
-PORT = 8080
+HOST = os.getenv("SERVER_IP","localhost")
+PORT = int(os.getenv("SERVER_PORT",8080))
 
 threads = []
 stop_event = threading.Event()
@@ -56,8 +57,8 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
 
         except KeyboardInterrupt:
             stop_event.set()
-            print("Sender alive:", threads[0].is_alive())
-            print("Receiver alive:", threads[1].is_alive())
+            # print("Sender alive:", threads[0].is_alive())
+            # print("Receiver alive:", threads[1].is_alive())
         
         s.shutdown(socket.SHUT_RDWR)
         
