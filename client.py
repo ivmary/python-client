@@ -18,25 +18,25 @@ def sender(sock, stop_event):
 
 def parse_messages(buffer: bytearray, data: bytes) -> list[str]:
     buffer.extend(data)
-    to_print = []
+    messages = []
     breakline = buffer.find(b'\n')
 
     while breakline != -1:
-        to_print.append(buffer[0:breakline].decode())
+        messages.append(buffer[0:breakline].decode())
         del buffer[0:breakline+1]
         breakline = buffer.find(b'\n')
 
-    return to_print
+    return messages
 
 def receiver(sock,stop_event):
     try:
         buffer = bytearray()
         while not stop_event.is_set():
-            msg = sock.recv(1024)
+            data = sock.recv(1024)
             if not msg:
                 break
-            to_print = parse_messages(buffer,msg)
-            for msg in to_print: print(msg)
+            messages = parse_messages(buffer,data)
+            for msg in messages: print(msg)
     finally:
         stop_event.set()
 def main():
