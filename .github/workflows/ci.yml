@@ -19,7 +19,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install development dependencies
-        run: python -m pip install -r requirements-dev.txt
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
 
       - name: Run tests
         run: python -m pytest --cov=client --cov-report=term-missing -v
@@ -34,7 +36,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install development dependencies
-        run: python -m pip install -r requirements-dev.txt
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
 
       - name: Lint code
         run: ruff check .
