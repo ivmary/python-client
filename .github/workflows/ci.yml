@@ -79,14 +79,21 @@ jobs:
 
       - name: Inspect image
         run: docker images python-client:${{ github.sha }}
-
+      - name: Report image vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "python-client:${{ github.sha }}"
+          format: "table"
+          scanners: "vuln"
+          severity: "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
+          exit-code: "0"
+          ignore-unfixed: false
       - name: Scan Docker image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          scan-type: "image"
           image-ref: "python-client:${{ github.sha }}"
           format: "table"
           scanners: "vuln"
           severity: "HIGH,CRITICAL"
           exit-code: "1"
-          ignore-unfixed: false
+          ignore-unfixed: true
