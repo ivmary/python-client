@@ -14,8 +14,8 @@ from client import parse_messages, receiver
         (b"A\nB\n", ["A", "B"], b""),
         (b"Hello\nWorld", ["Hello"], b"World"),
         (b"", [], b""),
-        (b"\n\n",["",""],b"")
-    ]
+        (b"\n\n", ["", ""], b""),
+    ],
 )
 def test_parse_messages(data, expected_messages, expected_buffer):
     buffer = bytearray()
@@ -25,18 +25,20 @@ def test_parse_messages(data, expected_messages, expected_buffer):
     assert messages == expected_messages
     assert buffer == expected_buffer
 
+
 def test_fragmented_message():
     buffer = bytearray()
-    
+
     messages = parse_messages(buffer, b"Hel")
 
     assert messages == []
     assert buffer == bytearray(b"Hel")
 
     messages = parse_messages(buffer, b"lo\n")
-    
+
     assert messages == ["Hello"]
     assert buffer == bytearray()
+
 
 def test_utf8_message():
     buffer = bytearray()
@@ -54,11 +56,13 @@ def test_utf8_message():
     assert messages == ["שלום"]
     assert buffer == bytearray()
 
+
 def test_invalid_utf8():
     buffer = bytearray()
 
     with pytest.raises(UnicodeDecodeError):
         parse_messages(buffer, b"\xff\n")
+
 
 def test_connection(capsys):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
@@ -68,7 +72,7 @@ def test_connection(capsys):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
             client.settimeout(2)
             client.connect(server.getsockname())
-    
+
             conn, _addr = server.accept()
 
             with conn:
@@ -80,4 +84,3 @@ def test_connection(capsys):
 
                 assert capsys.readouterr().out == "Hello\n"
                 assert stop_event.is_set()
-                
