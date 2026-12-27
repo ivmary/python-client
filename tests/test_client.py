@@ -28,12 +28,12 @@ def test_parse_messages(data, expected_messages, expected_buffer):
 def test_fragmented_message():
     buffer = bytearray()
     
-    messages = parse_messages(buffer,b"Hel")
+    messages = parse_messages(buffer, b"Hel")
 
     assert messages == []
     assert buffer == bytearray(b"Hel")
 
-    messages = parse_messages(buffer,b"lo\n")
+    messages = parse_messages(buffer, b"lo\n")
     
     assert messages == ["Hello"]
     assert buffer == bytearray()
