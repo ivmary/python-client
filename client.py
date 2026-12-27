@@ -71,8 +71,6 @@ def main():
 
             except KeyboardInterrupt:
                 stop_event.set()
-                # print("Sender alive:", threads[0].is_alive())
-                # print("Receiver alive:", threads[1].is_alive())
 
             s.shutdown(socket.SHUT_RDWR)
 
