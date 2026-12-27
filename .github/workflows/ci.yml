@@ -79,6 +79,30 @@ jobs:
 
       - name: Inspect image
         run: docker images python-client:${{ github.sha }}
+
+      - name: Save Docker image
+        run: docker save -o image.tar python-client:${{ github.sha }}
+
+      - name: Upload Docker image
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-client-image
+          path: image.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  image-scan:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Docker image
+        uses: actions/download-artifact@v4
+        with:
+          name: python-client-image
+
+      - name: Load Docker image
+        run: docker load -i image.tar
+
       - name: Report image vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -97,3 +121,21 @@ jobs:
           severity: "HIGH,CRITICAL"
           exit-code: "1"
           ignore-unfixed: true
+
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download Docker image
+        uses: actions/download-artifact@v4
+        with:
+          name: python-client-image
+
+      - name: Load Docker image
+        run: docker load -i image.tar
+
+      - name: Run smoke test
+        run: |
+          python3 tests/smoke.py python-client:${{ github.sha }}
