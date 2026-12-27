@@ -78,4 +78,15 @@ jobs:
         run: docker build -t python-client:${{ github.sha }} .
 
       - name: Inspect image
-        run: docker images
+        run: docker images python-client:${{ github.sha }}
+
+      - name: Scan Docker image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "image"
+          image-ref: "python-client:${{ github.sha }}"
+          format: "table"
+          scanners: "vuln"
+          severity: "HIGH,CRITICAL"
+          exit-code: "1"
+          ignore-unfixed: false
