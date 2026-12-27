@@ -45,11 +45,11 @@ def test_utf8_message():
     first_chunk = data[:1]
     second_chunk = data[1:]
 
-    messages = parse_messages(buffer,first_chunk)
+    messages = parse_messages(buffer, first_chunk)
     assert messages == []
     assert buffer == first_chunk
 
-    messages = parse_messages(buffer,second_chunk)
+    messages = parse_messages(buffer, second_chunk)
 
     assert messages == ["שלום"]
     assert buffer == bytearray()
