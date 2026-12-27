@@ -1,7 +1,10 @@
-from client import parse_messages,receiver
-import pytest
 import socket
 import threading
+
+import pytest
+
+from client import parse_messages, receiver
+
 
 @pytest.mark.parametrize(
     "data, expected_messages, expected_buffer",
@@ -37,7 +40,7 @@ def test_fragmented_message():
 
 def test_utf8_message():
     buffer = bytearray()
-    data = "שלום\n".encode("utf-8")
+    data = "שלום\n".encode()
 
     first_chunk = data[:1]
     second_chunk = data[1:]
@@ -66,7 +69,7 @@ def test_connection(capsys):
             client.settimeout(2)
             client.connect(server.getsockname())
     
-            conn, addr = server.accept()
+            conn, _addr = server.accept()
 
             with conn:
                 conn.sendall(b"Hello\n")

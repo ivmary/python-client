@@ -1,7 +1,8 @@
+import os
+import select
 import socket
 import threading
-import select
-import os
+
 
 def sender(sock, stop_event):
     try:
@@ -42,7 +43,7 @@ def receiver(sock,stop_event):
 
 def main():
     HOST = os.getenv("SERVER_IP","localhost")
-    PORT = int(os.getenv("SERVER_PORT",8080))
+    PORT = int(os.getenv("SERVER_PORT","8080"))
 
     threads = []
     stop_event = threading.Event()
@@ -75,8 +76,8 @@ def main():
                 t.join()
             s.close()
 
-        except socket.error as err: 
-            print ("socket creation failed with error %s" %(err))
+        except OSError as err: 
+            print (f"socket creation failed with error {err}")
 
 if __name__ == "__main__":
     main()
