@@ -139,3 +139,38 @@ jobs:
       - name: Run smoke test
         run: |
           python3 tests/smoke.py python-client:${{ github.sha }}
+
+  publish:
+    needs: [image-scan, smoke-test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Download Docker image
+        uses: actions/download-artifact@v4
+        with:
+          name: python-client-image
+
+      - name: Load Docker image
+        run: docker load -i image.tar
+
+      - name: Authenticate to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GHCR_USER" --password-stdin
+
+      - name: Tag and publish image
+        run: |
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          docker tag python-client:${{ github.sha }} \
+            "$IMAGE_NAME:${{ github.sha }}"
+
+          docker push "$IMAGE_NAME:${{ github.sha }}"
