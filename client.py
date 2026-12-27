@@ -33,12 +33,13 @@ def receiver(sock,stop_event):
         buffer = bytearray()
         while not stop_event.is_set():
             data = sock.recv(1024)
-            if not msg:
+            if not data:
                 break
             messages = parse_messages(buffer,data)
             for msg in messages: print(msg)
     finally:
         stop_event.set()
+
 def main():
     HOST = os.getenv("SERVER_IP","localhost")
     PORT = int(os.getenv("SERVER_PORT",8080))
