@@ -1,7 +1,6 @@
 import socket
 import subprocess
 import sys
-import time
 
 image = sys.argv[1]
 
