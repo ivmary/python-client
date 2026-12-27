@@ -49,6 +49,9 @@ jobs:
       - name: Static security analysis
         run: bandit client.py
 
+      - name: Dependency vulnerability scan
+        run: pip-audit
+
   secret-scan:
     runs-on: ubuntu-latest
 
@@ -64,3 +67,15 @@ jobs:
             -v "$GITHUB_WORKSPACE:/repo:ro" \
             ghcr.io/gitleaks/gitleaks:latest \
             git /repo --redact --log-opts="--all"
+  build:
+    needs: [test, code-validation, secret-scan]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: docker build -t python-client:${{ github.sha }} .
+
+      - name: Inspect image
+        run: docker images
